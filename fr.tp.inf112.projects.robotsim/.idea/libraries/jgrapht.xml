@@ -1,0 +1,22 @@
+<component name="libraryTable">
+  <library name="jgrapht">
+    <CLASSES />
+    <JAVADOC />
+    <SOURCES>
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-core/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-core/src/test/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-demo/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-demo/src/test/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-ext/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-ext/src/test/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-guava/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-guava/src/test/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-io/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-io/src/test/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-opt/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-opt/src/test/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-unimi-dsi/src/main/java" />
+      <root url="file://$PROJECT_DIR$/libs/jgrapht/source/jgrapht-unimi-dsi/src/test/java" />
+    </SOURCES>
+  </library>
+</component>
