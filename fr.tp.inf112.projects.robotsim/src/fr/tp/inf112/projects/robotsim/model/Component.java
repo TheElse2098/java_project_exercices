@@ -137,14 +137,18 @@ public abstract class Component implements Figure, Serializable, Runnable {
 		return getFactory().isSimulationStarted();
 	}
 
-	public void run(){
-		if (isSimulationStarted()){
+	@Override
+	public void run() {
+		while (isSimulationStarted()) {
 			behave();
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        }
+			try {
+				Thread.sleep(50);
+			}
+			catch (final InterruptedException ex) {
+				Thread.currentThread().interrupt();
+
+				return;
+			}
+		}
 	}
 }

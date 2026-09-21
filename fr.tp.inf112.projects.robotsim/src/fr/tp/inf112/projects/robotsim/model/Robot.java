@@ -6,7 +6,6 @@ import java.util.List;
 
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
-import fr.tp.inf112.projects.robotsim.model.motion.Motion;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
@@ -34,7 +33,7 @@ public class Robot extends Component {
 	
 	private transient boolean blocked;
 	
-	private Position blockedTargetPosition;
+	private volatile Position blockedTargetPosition;
 
 	private transient Position nextPosition;
 
@@ -122,20 +121,41 @@ public class Robot extends Component {
 	}
 
 	private int moveToNextPathPosition() {
-		final Motion motion = computeMotion();
-		int displacement = motion == null ? 0 : motion.moveToTarget();
+		if (!currentPathPositionsIter.hasNext()) {
+
+			blocked = true;
+
+			return 0;
+		}
+
+		final Position targetPosition = getTargetPosition();
+
+		int displacement = getFactory().moveMobileComponentTo(this, targetPosition);
+
+		if (displacement == Factory.POSITION_OCCUPIED) {
+			this.blockedTargetPosition = targetPosition;
+
+			if (isLivelyLocked()) {
+				final Position freeNeighbouringPosition = findFreeNeighbouringPosition();
+
+				if (freeNeighbouringPosition != null) {
+					nextPosition = freeNeighbouringPosition;
+					displacement = moveToNextPathPosition();
+					computePathToCurrentTargetComponent();
+
+					return displacement;
+				}
+			}
+
+			return 0;
+		}
+
+		this.blockedTargetPosition = null;
 
 		if (displacement != 0) {
 			notifyObservers();
 		}
-		else if (isLivelyLocked()) {
-			final Position freeNeighbouringPosition = findFreeNeighbouringPosition();
-			if (freeNeighbouringPosition != null) {
-				nextPosition = freeNeighbouringPosition;
-				displacement = moveToNextPathPosition();
-				computePathToCurrentTargetComponent();
-			}
-		}
+
 		return displacement;
 	}
 
@@ -193,35 +213,6 @@ public class Robot extends Component {
 	private void computePathToCurrentTargetComponent() {
 		final List<Position> currentPathPositions = pathFinder.findPath(this, currTargetComponent);
 		currentPathPositionsIter = currentPathPositions.iterator();
-	}
-	
-	private Motion computeMotion() {
-		if (!currentPathPositionsIter.hasNext()) {
-
-			// There is no free path to the target
-			blocked = true;
-			
-			return null;
-		}
-		
-		
-		final Position targetPosition = getTargetPosition();
-		final PositionedShape shape = new RectangularShape(targetPosition.getxCoordinate(),
-														   targetPosition.getyCoordinate(),
-				   										   2,
-				   										   2);
-		
-		// If there is another robot, memorize the blocked target position for the next run
-		if (getFactory().hasMobileComponentAt(shape, this)) {
-			this.blockedTargetPosition = targetPosition;
-			
-			return null;
-		}
-
-		// Reset the memorized position
-		this.blockedTargetPosition = null;
-			
-		return new Motion(getPosition(), targetPosition);
 	}
 	
 	private Position getTargetPosition() {

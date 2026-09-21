@@ -3,12 +3,14 @@ package fr.tp.inf112.projects.robotsim.model;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import fr.tp.inf112.projects.canvas.controller.Observable;
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
 import fr.tp.inf112.projects.canvas.model.Figure;
 import fr.tp.inf112.projects.canvas.model.Style;
+import fr.tp.inf112.projects.robotsim.model.motion.Motion;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
@@ -18,11 +20,13 @@ public class Factory extends Component implements Canvas, Observable {
 	
 	private static final ComponentStyle DEFAULT = new ComponentStyle(5.0f);
 
+	public static final int POSITION_OCCUPIED = -1;
+
     private final List<Component> components;
 
 	private transient List<Observer> observers;
 
-	private transient boolean simulationStarted;
+	private transient volatile boolean simulationStarted;
 	
 	private int pathResolution;
 
@@ -33,14 +37,14 @@ public class Factory extends Component implements Canvas, Observable {
 		super(null, new RectangularShape(0, 0, width, height), name);
 		
 		this.pathResolution = pathResolution;
-		components = new ArrayList<>();
+		components = new CopyOnWriteArrayList<>();
 		observers = null;
 		simulationStarted = false;
 	}
 	
 	protected List<Observer> getObservers() {
 		if (observers == null) {
-			observers = new ArrayList<>();
+			observers = new CopyOnWriteArrayList<>();
 		}
 		
 		return observers;
@@ -128,13 +132,25 @@ public class Factory extends Component implements Canvas, Observable {
 
 	@Override
 	public boolean behave() {
-		boolean behaved = true;
-		
 		for (final Component component : getComponents()) {
-			component.run();
+			final Thread componentThread = new Thread(component, component.getName());
+			componentThread.setDaemon(true);
+			componentThread.start();
 		}
-		
-		return behaved;
+
+		return true;
+	}
+
+	public synchronized int moveMobileComponentTo(final Component mobileComponent,
+												  final Position targetPosition) {
+		final PositionedShape targetShape = new RectangularShape(targetPosition.getxCoordinate(),
+				targetPosition.getyCoordinate(), 2, 2);
+
+		if (hasMobileComponentAt(targetShape, mobileComponent)) {
+			return POSITION_OCCUPIED;
+		}
+
+		return new Motion(mobileComponent.getPosition(), targetPosition).moveToTarget();
 	}
 	
 	@Override
@@ -142,7 +158,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return DEFAULT;
 	}
 	
-	public boolean hasObstacleAt(final PositionedShape shape) {
+	public synchronized boolean hasObstacleAt(final PositionedShape shape) {
 		for (final Component component : getComponents()) {
 			if (component.overlays(shape) && !component.canBeOverlayed(shape)) {
 				return true;
@@ -152,7 +168,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return false;
 	}
 	
-	public boolean hasMobileComponentAt(final PositionedShape shape,
+	public synchronized boolean hasMobileComponentAt(final PositionedShape shape,
 										final Component movingComponent) {
 		for (final Component component : getComponents()) {
 			if (component != movingComponent && component.isMobile() && component.overlays(shape)) {
@@ -172,7 +188,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return getMobileComponentAt(new RectangularShape(position.getxCoordinate(), position.getyCoordinate(), 2, 2), ignoredComponent);
 	}
 	
-	public Component getMobileComponentAt(	final PositionedShape shape,
+	public synchronized Component getMobileComponentAt(	final PositionedShape shape,
 											final Component ignoredComponent) {
 		if (shape == null) {
 			return null;
