@@ -15,7 +15,7 @@ public class RequestSender {
         this.socket = new Socket();
 
         socket.connect(new InetSocketAddress("localhost", port), 1000);
-        System.out.println("Connected to " + socket.getRemoteSocketAddress() + ". Type a message ('quit' to exit).");
+        System.out.println("Connected to " + socket.getRemoteSocketAddress());
 
         this.reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.writer = new PrintWriter(socket.getOutputStream(), true);
