@@ -108,6 +108,12 @@ public class Robot extends Component {
 			
 			computePathToCurrentTargetComponent();
 		}
+		else if (currentPathPositionsIter == null) {
+			// Factory restored from a serialized form: the path iterator is transient so it
+			// is null here, while the current target component has been restored. Rebuild the
+			// path towards it instead of dereferencing a null iterator.
+			computePathToCurrentTargetComponent();
+		}
 
 		return moveToNextPathPosition() != 0;
 	}
