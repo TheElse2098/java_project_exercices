@@ -6,23 +6,33 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 
 public class RequestSender {
+    private Socket socket;
+    private PrintWriter writer;
+    private BufferedReader reader;
 
-    public static void main(String[] args) throws IOException {
+    public RequestSender(int port) throws IOException {
         // A client CREATES a socket and connects; only the server uses a ServerSocket.
-        try (Socket socket = new Socket();
-             BufferedReader console = new BufferedReader(new InputStreamReader(System.in))) {
+        this.socket = new Socket();
 
-            socket.connect(new InetSocketAddress("localhost", WebServer.PORT), 1000);
-            System.out.println("Connected to " + socket.getRemoteSocketAddress() + ". Type a message ('quit' to exit).");
+        socket.connect(new InetSocketAddress("localhost", port), 1000);
+        System.out.println("Connected to " + socket.getRemoteSocketAddress() + ". Type a message ('quit' to exit).");
 
-            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);
+        this.reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        this.writer = new PrintWriter(socket.getOutputStream(), true);
 
-            String line;
-            while ((line = console.readLine()) != null && !"quit".equals(line)) {
-                writer.println(line);
-                System.out.println(reader.readLine());
-            }
-        }
     }
+
+    public String sendMessage(String input) throws IOException {
+        writer.println(input);
+        return reader.readLine();
+    }
+
+    public void close() throws IOException {
+        if (reader != null) reader.close();
+        if (writer != null) writer.close();
+        if (socket != null) socket.close();
+        System.out.println("Connection closed.");
+    }
+
+
 }
