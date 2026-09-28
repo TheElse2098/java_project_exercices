@@ -1,11 +1,10 @@
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+package fr.tp.inf112.projects.robotsim.server;
+
+import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 
-public class RequestSender {
+public class RequestSender implements AutoCloseable{
     private Socket socket;
     private PrintWriter writer;
     private BufferedReader reader;
@@ -25,6 +24,13 @@ public class RequestSender {
     public String sendMessage(String input) throws IOException {
         writer.println(input);
         return reader.readLine();
+    }
+
+    public InputStream getInputStream() throws IOException {
+        return this.socket.getInputStream();
+    }
+    public OutputStream getOutputStream() throws IOException {
+        return this.socket.getOutputStream();
     }
 
     public void close() throws IOException {
