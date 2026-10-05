@@ -6,6 +6,12 @@ import java.net.Socket;
 
 public class RequestProcessor implements Runnable {
 
+    /**
+     * Command asking for the names of the model files stored by the server. Any other command that
+     * is not PERSIST is understood as the identifier of a model to be read.
+     */
+    public static final String LIST_COMMAND = "LIST";
+
     private final Socket socket;
 
     public RequestProcessor(Socket socket) {
@@ -59,6 +65,18 @@ public class RequestProcessor implements Runnable {
                     fileOut.writeObject(canvasRecu);
                 }
                 System.out.println("Canvas '" + canvasRecu.getId() + "' successfully persisted on server.");
+
+            } else if (LIST_COMMAND.equals(commande)) {
+                final File workingDirectory = new File(System.getProperty("user.dir"));
+                final String[] fileNames = workingDirectory.list((directory, name) -> new File(directory, name).isFile());
+
+                BufferedOutputStream bos = new BufferedOutputStream(clientSocket.getOutputStream());
+                ObjectOutputStream objOut = new ObjectOutputStream(bos);
+
+                objOut.writeObject(fileNames == null ? new String[0] : fileNames);
+                objOut.flush();
+
+                System.out.println("Sent " + (fileNames == null ? 0 : fileNames.length) + " file name(s) to the client.");
 
             } else {
                 String canvasId = commande;
