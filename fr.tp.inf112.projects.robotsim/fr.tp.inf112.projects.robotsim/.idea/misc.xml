@@ -5,6 +5,7 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/../pom.xml" />
+        <option value="$PROJECT_DIR$/../../fr.tp.slr201.projects.robotsim.service.simulation/pom.xml" />
       </list>
     </option>
   </component>
