@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import fr.tp.inf112.projects.canvas.controller.Observable;
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
@@ -22,6 +24,7 @@ public class Factory extends Component implements Canvas, Observable {
 
 	public static final int POSITION_OCCUPIED = -1;
 
+	@JsonManagedReference
     private final List<Component> components;
 
 	private transient List<Observer> observers;
@@ -90,6 +93,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return components;
 	}
 
+	@JsonIgnore
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Collection<Figure> getFigures() {
