@@ -10,7 +10,11 @@ public class CircularShape extends PositionedShape implements OvalShape {
 
 	@JsonProperty
 	private final int radius;
-	
+
+	public CircularShape(){
+		this(0, 0, 0);
+	}
+
 	public CircularShape( 	final int xCoordinate,
 							final int yCoordinate,
 							final int radius ) {
