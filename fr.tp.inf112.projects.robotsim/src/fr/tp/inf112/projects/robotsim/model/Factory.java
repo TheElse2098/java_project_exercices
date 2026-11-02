@@ -33,6 +33,10 @@ public class Factory extends Component implements Canvas, Observable {
 	
 	private int pathResolution;
 
+	public Factory() {
+		this(0, 0, null, 5);
+	}
+
 	public Factory(final int width,
 				   final int height,
 				   final String name,

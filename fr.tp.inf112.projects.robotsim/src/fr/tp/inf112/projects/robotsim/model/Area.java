@@ -11,7 +11,11 @@ public class Area extends Component {
 	private static final Style STYLE = new ComponentStyle( ComponentStyle.DEFAULT_DASH_PATTERN );
 	
 	private Machine machine;
-	
+
+	public Area(){
+		super(null, null, null);
+	}
+
 	public Area(final Room room,
 				final RectangularShape shape,
 				final String name) {
