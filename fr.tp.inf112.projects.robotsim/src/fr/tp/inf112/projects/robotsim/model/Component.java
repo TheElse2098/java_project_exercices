@@ -143,7 +143,8 @@ public abstract class Component implements Figure, Serializable, Runnable {
 	public Shape getShape() {
 		return getPositionedShape();
 	}
-	
+
+	@JsonIgnore
 	public boolean isSimulationStarted() {
 		return getFactory().isSimulationStarted();
 	}

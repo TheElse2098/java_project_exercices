@@ -7,6 +7,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.tp.inf112.projects.canvas.controller.Observable;
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
@@ -29,6 +30,7 @@ public class Factory extends Component implements Canvas, Observable {
 
 	private transient List<Observer> observers;
 
+	@JsonProperty
 	private transient volatile boolean simulationStarted;
 	
 	private int pathResolution;

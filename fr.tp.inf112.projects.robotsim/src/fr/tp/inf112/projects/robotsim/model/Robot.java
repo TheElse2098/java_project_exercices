@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
@@ -239,7 +240,8 @@ public class Robot extends Component {
 		// the next position from the path
 		return this.blockedTargetPosition == null ? currentPathPositionsIter.next() : this.blockedTargetPosition;
 	}
-	
+
+	@JsonIgnore
 	public boolean isLivelyLocked() {
 	    if (blockedTargetPosition == null) {
 	        return false;

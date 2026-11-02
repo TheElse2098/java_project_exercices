@@ -2,17 +2,24 @@ package fr.tp.inf112.projects.robotsim;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
 import fr.tp.inf112.projects.canvas.model.impl.BasicPoint;
+import fr.tp.inf112.projects.graph.impl.BasicVertex;
 import fr.tp.inf112.projects.robotsim.model.*;
 import fr.tp.inf112.projects.robotsim.model.path.CustomDijkstraFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.path.JGraphTDijkstraFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.BasicPolygonShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
+import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Logger;
 
 public class TestRobotSimSerializationJSON {
@@ -73,6 +80,20 @@ public class TestRobotSimSerializationJSON {
         robot2.addTargetComponent(conveyor1);
 
         myFactory = factory;
+    }
+
+    public TestRobotSimSerializationJSON() {
+        final PolymorphicTypeValidator typeValidator = BasicPolymorphicTypeValidator.builder()
+                .allowIfSubType(PositionedShape.class.getPackageName())
+                .allowIfSubType(Component.class.getPackageName())
+                .allowIfSubType(BasicVertex.class.getPackageName())
+                .allowIfSubType(ArrayList.class.getName())
+                .allowIfSubType(LinkedHashSet.class.getName())
+                .allowIfSubType(CopyOnWriteArrayList.class.getName())
+                .allowIfSubType(BasicPoint.class.getPackageName())
+                .build();
+        objectMapper.activateDefaultTyping(typeValidator,
+                ObjectMapper.DefaultTyping.NON_FINAL);
     }
 
     @Test
