@@ -1,5 +1,6 @@
 package fr.tp.inf112.projects.robotsim.app;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
@@ -31,6 +32,8 @@ public class RemoteSimulatorController extends SimulatorController {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    private volatile boolean animationRunning;
+
     public RemoteSimulatorController(final Factory factoryModel,
                                      final CanvasPersistenceManager persistenceManager) {
         super(factoryModel, persistenceManager);
@@ -51,35 +54,29 @@ public class RemoteSimulatorController extends SimulatorController {
     @Override
     public void startAnimation() {
         if ("true".equals(callService("/start"))) {
-            new Thread(this::updateViewer, "Remote viewer updater").start();
+            animationRunning = true;
+            new Thread(() -> new FactorySimulationEventConsumer(this).consumeMessages(),
+                       "Simulation event consumer").start();
         }
     }
 
     @Override
     public void stopAnimation() {
+        animationRunning = false;
         callService("/stop");
         ((Factory) getCanvas()).stopSimulation(); // local copy: just sets the flag so the loop and the viewer stop
     }
 
-    private Factory getRemoteFactory() throws IOException {
-        final String json = callService("/factory");
-        return json == null || json.isEmpty() ? null : objectMapper.readValue(json, Factory.class);
+    @Override
+    public boolean isAnimationRunning() {
+        return animationRunning;
     }
 
-    private void updateViewer() {
+    public void setCanvas(final String factoryJson) {
         try {
-            do {
-                final Factory remoteFactory = getRemoteFactory();
-                if (remoteFactory == null) {
-                    return; // no longer simulated on the server
-                }
-                setCanvas(remoteFactory);
-                Thread.sleep(100);
-            } while (((Factory) getCanvas()).isSimulationStarted());
-        } catch (IOException e) {
-            LOGGER.severe("Could not refresh the factory: " + e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            setCanvas(objectMapper.readValue(factoryJson, Factory.class));
+        } catch (JsonProcessingException e) {
+            LOGGER.severe("Could not parse the factory received from Kafka: " + e);
         }
     }
 
