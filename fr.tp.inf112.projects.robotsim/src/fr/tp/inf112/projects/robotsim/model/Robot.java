@@ -142,7 +142,10 @@ public class Robot extends Component {
 	private int moveToNextPathPosition() {
 		if (!currentPathPositionsIter.hasNext()) {
 
-			blocked = true;
+			if (!blocked) {
+				blocked = true;
+				notifyObservers();
+			}
 
 			return 0;
 		}
