@@ -22,8 +22,10 @@ public class Robot extends Component {
 
 	private static final Style BLOCKED_STYLE = new ComponentStyle(RGBColor.RED, RGBColor.BLACK, 3.0f, new float[]{4.0f});
 
+	@JsonProperty
 	private final Battery battery;
-	
+
+	@JsonProperty
 	private int speed;
 
 	@JsonProperty
@@ -31,6 +33,7 @@ public class Robot extends Component {
 
 	private transient Iterator<Component> targetComponentsIterator;
 	
+	@JsonProperty
 	private Component currTargetComponent;
 	
 	private transient Iterator<Position> currentPathPositionsIter;
