@@ -1,9 +1,12 @@
 package fr.tp.slr201.robotsim.service.simulation;
 
 import fr.tp.inf112.projects.robotsim.model.Factory;
+import fr.tp.inf112.projects.robotsim.model.FactoryModelChangedNotifier;
 import fr.tp.inf112.projects.robotsim.model.FactoryServerPersistenceManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +23,9 @@ public class SimulationController {
     // b. factories currently being simulated, by ID (thread-safe: several requests can arrive at once)
     private final Map<String, Factory> simulatedFactories = new ConcurrentHashMap<>();
 
+    @Autowired
+    private KafkaTemplate<String, Factory> simulationEventTemplate;
+
     @GetMapping("/start")
     public boolean startSimulation(@RequestParam String id) {
         try {
@@ -30,6 +36,9 @@ public class SimulationController {
                 return false;
             }
             simulatedFactories.put(id, factory);
+            final FactoryModelChangedNotifier notifier =
+                    new KafkaFactoryModelChangeNotifier(factory, simulationEventTemplate);
+            factory.setNotifier(notifier);
             // c. start it
             factory.startSimulation();
             LOGGER.info("Started simulation of '{}'", id);
