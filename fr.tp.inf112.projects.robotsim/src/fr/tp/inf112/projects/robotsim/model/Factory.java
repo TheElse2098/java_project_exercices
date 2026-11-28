@@ -50,8 +50,9 @@ public class Factory extends Component implements Canvas, Observable {
 		observers = null;
 		simulationStarted = false;
 	}
-	
-	protected List<Observer> getObservers() {
+
+	@JsonIgnore
+	public List<Observer> getObservers() {
 		if (observers == null) {
 			observers = new CopyOnWriteArrayList<>();
 		}
@@ -69,7 +70,7 @@ public class Factory extends Component implements Canvas, Observable {
 		return getObservers().remove(observer);
 	}
 	
-	protected void notifyObservers() {
+	public void notifyObservers() {
 		for (final Observer observer : getObservers()) {
 			observer.modelChanged();
 		}

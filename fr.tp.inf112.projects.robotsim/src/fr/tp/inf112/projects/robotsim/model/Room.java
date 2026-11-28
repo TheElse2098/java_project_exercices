@@ -3,6 +3,7 @@ package fr.tp.inf112.projects.robotsim.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
@@ -13,13 +14,17 @@ public class Room extends Component {
 	public static enum WALL {LEFT, TOP, RIGHT, BOTTOM};
 	
 	private static final int WALL_THICKNESS = 5;
-	
+
+	@JsonProperty
 	private final PositionedShape leftWall;
-	
+
+	@JsonProperty
 	private final PositionedShape rightWall;
-	
+
+	@JsonProperty
 	private final PositionedShape topWall;
-	
+
+	@JsonProperty
 	private final PositionedShape bottomWall;
 	
 	private final List<Area> areas;

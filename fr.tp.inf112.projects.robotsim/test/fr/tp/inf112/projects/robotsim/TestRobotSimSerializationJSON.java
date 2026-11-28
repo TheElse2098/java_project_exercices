@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
 import fr.tp.inf112.projects.canvas.model.impl.BasicPoint;
+import fr.tp.inf112.projects.canvas.view.CanvasViewer;
 import fr.tp.inf112.projects.graph.impl.BasicVertex;
+import fr.tp.inf112.projects.robotsim.app.SimulatorController;
 import fr.tp.inf112.projects.robotsim.model.*;
 import fr.tp.inf112.projects.robotsim.model.path.CustomDijkstraFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
@@ -14,9 +16,11 @@ import fr.tp.inf112.projects.robotsim.model.shapes.BasicPolygonShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
+import fr.tp.inf112.projects.robotsim.view.FileServerCanvasChooser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -103,5 +107,21 @@ public class TestRobotSimSerializationJSON {
 
         final Factory roundTrip = objectMapper.readValue(factoryAsJsonString, Factory.class);
         LOGGER.info(roundTrip.toString());
+    }
+
+    Factory roundTripFactory() throws JsonProcessingException {
+        createFactory();
+        final String json = objectMapper.writeValueAsString(myFactory);
+        return objectMapper.readValue(json, Factory.class);
+    }
+
+    public static void main(String[] args) throws JsonProcessingException {
+        final Factory factory = new TestRobotSimSerializationJSON().roundTripFactory();
+
+        SwingUtilities.invokeLater(() -> {
+            final FileServerCanvasChooser canvasChooser = new FileServerCanvasChooser("factory", "Puck Factory");
+            final java.awt.Component factoryViewer = new CanvasViewer(new SimulatorController(factory, new FactoryServerPersistenceManager(canvasChooser)));
+            canvasChooser.setViewer(factoryViewer);
+        });
     }
 }

@@ -79,7 +79,7 @@ public class SimulatorApplication {
 			@Override
 	        public void run() {
 				final FileServerCanvasChooser canvasChooser = new FileServerCanvasChooser("factory", "Puck Factory");
-				final Component factoryViewer = new CanvasViewer(new SimulatorController(factory, new FactoryServerPersistenceManager(canvasChooser)));
+				final Component factoryViewer = new CanvasViewer(new RemoteSimulatorController(factory, new FactoryServerPersistenceManager(canvasChooser)));
 				canvasChooser.setViewer(factoryViewer);
 				//new CanvasViewer(factory);
 			}

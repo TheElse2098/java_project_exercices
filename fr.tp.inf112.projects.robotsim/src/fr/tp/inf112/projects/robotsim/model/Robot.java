@@ -5,8 +5,10 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
+import fr.tp.inf112.projects.robotsim.model.path.AbstractFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
@@ -23,21 +25,24 @@ public class Robot extends Component {
 	private final Battery battery;
 	
 	private int speed;
-	
+
+	@JsonProperty
 	private List<Component> targetComponents;
-	
+
 	private transient Iterator<Component> targetComponentsIterator;
 	
 	private Component currTargetComponent;
 	
 	private transient Iterator<Position> currentPathPositionsIter;
-	
+
+	@JsonProperty
 	private transient boolean blocked;
 	
 	private volatile Position blockedTargetPosition;
 
 	private transient Position nextPosition;
 
+	@JsonProperty
 	private FactoryPathFinder pathFinder;
 
 	public Robot(){
@@ -162,6 +167,7 @@ public class Robot extends Component {
 		}
 
 		this.blockedTargetPosition = null;
+		blocked = false;
 
 		if (displacement != 0) {
 			notifyObservers();
@@ -222,6 +228,9 @@ public class Robot extends Component {
 	}
 	
 	private void computePathToCurrentTargetComponent() {
+		if (pathFinder instanceof AbstractFactoryPathFinder<?, ?> finder && finder.getFactoryModel() == null) {
+			finder.setFactoryModel(getFactory());
+		}
 		final List<Position> currentPathPositions = pathFinder.findPath(this, currTargetComponent);
 		currentPathPositionsIter = currentPathPositions.iterator();
 	}

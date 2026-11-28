@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import fr.tp.inf112.projects.robotsim.model.Position;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
@@ -17,7 +18,7 @@ public abstract class AbstractFactoryPathFinder<Graph, Vertex> implements Factor
 	 */
 	private static final long serialVersionUID = 3864762720560889146L;
 
-	private final Factory factoryModel;
+	private Factory factoryModel;
 	
 	private final int resolution;
 	
@@ -30,8 +31,13 @@ public abstract class AbstractFactoryPathFinder<Graph, Vertex> implements Factor
 		graph = null;
 	}
 
+	@JsonIgnore
 	public Factory getFactoryModel() {
 		return factoryModel;
+	}
+
+	public void setFactoryModel(final Factory factoryModel) {
+		this.factoryModel = factoryModel;
 	}
 
 	public int getResolution() {
