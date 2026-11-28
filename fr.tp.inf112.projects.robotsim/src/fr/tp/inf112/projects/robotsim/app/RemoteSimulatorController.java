@@ -85,11 +85,11 @@ public class RemoteSimulatorController extends SimulatorController {
 
     @Override
     public void setCanvas(final Canvas canvasModel) {
-        final List<Observer> observers = getCanvas() == null ? List.of() : ((Factory) getCanvas()).getObservers();
-        super.setCanvas(canvasModel);
-        for (final Observer observer : observers) {
-            ((Factory) getCanvas()).addObserver(observer);
+        // the new factory reuses the old one's notifier, which holds the viewer as observer
+        if (getCanvas() != null) {
+            ((Factory) canvasModel).setNotifier(((Factory) getCanvas()).getNotifier());
         }
+        super.setCanvas(canvasModel);
         ((Factory) getCanvas()).notifyObservers();
     }
 

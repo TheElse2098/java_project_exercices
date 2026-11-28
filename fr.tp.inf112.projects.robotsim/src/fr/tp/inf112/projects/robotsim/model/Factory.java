@@ -28,7 +28,7 @@ public class Factory extends Component implements Canvas, Observable {
 	@JsonManagedReference
     private final List<Component> components;
 
-	private transient List<Observer> observers;
+	private transient FactoryModelChangedNotifier notifier;
 
 	@JsonProperty
 	private transient volatile boolean simulationStarted;
@@ -47,33 +47,36 @@ public class Factory extends Component implements Canvas, Observable {
 		
 		this.pathResolution = pathResolution;
 		components = new CopyOnWriteArrayList<>();
-		observers = null;
+		notifier = null;
 		simulationStarted = false;
 	}
 
 	@JsonIgnore
-	public List<Observer> getObservers() {
-		if (observers == null) {
-			observers = new CopyOnWriteArrayList<>();
+	public FactoryModelChangedNotifier getNotifier() {
+		// null after the factory was read back (Java or JSON): default to local notifications
+		if (notifier == null) {
+			notifier = new LocalFactoryModelChangedNotifier();
 		}
-		
-		return observers;
+
+		return notifier;
+	}
+
+	public void setNotifier(final FactoryModelChangedNotifier notifier) {
+		this.notifier = notifier;
 	}
 
 	@Override
 	public boolean addObserver(Observer observer) {
-		return getObservers().add(observer);
+		return getNotifier().addObserver(observer);
 	}
 
 	@Override
 	public boolean removeObserver(Observer observer) {
-		return getObservers().remove(observer);
+		return getNotifier().removeObserver(observer);
 	}
-	
+
 	public void notifyObservers() {
-		for (final Observer observer : getObservers()) {
-			observer.modelChanged();
-		}
+		getNotifier().notifyObservers();
 	}
 	
 	public boolean addComponent(final Component component) {
