@@ -71,5 +71,5 @@ Les deux PDF décrivent chaque étape avec les menus d'Eclipse. J'ai donc utilis
 | **Add External JARs** (Jackson, `kafka-clients`) | dépendances `jackson-databind` et `kafka-clients` dans le `pom.xml` de `robotsim` |
 | lancement JUnit | `junit-jupiter` dans le `pom.xml`, dossier `test`, `>` à côté de la méthode de test |
 
-Pour l'exercice 3, Claude propose le code dans la conversation pour traduire les grosses implémentations Eclipse en IntelliJ, et ce code est saisi puis testé à la main.
+Pour les exercices 3 et 4, Claude propose le code dans la conversation pour traduire les instructions Eclipse en IntelliJ, et ce code/ces instructions sont saisis puis testés à la main.
 
