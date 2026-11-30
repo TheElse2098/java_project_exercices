@@ -19,7 +19,7 @@ Le projet est développé avec *IntelliJ IDEA*, et non Eclipse comme dans les PD
 
 ### Lancement avec IntelliJ IDEA
 
-1. Ouvrir `fr.tp.inf112.projects.robotsim`, puis ajouter `fr.tp.slr201.projects.robotsim.service.simulation/pom.xml` par l'onglet **Maven** → **+**.
+1. Ouvrir `fr.tp.inf112.projects.robotsim`, puis ajouter `fr.tp.slr201.projects.robotsim.service.simulation/pom.xml` par l'onglet **Maven** $\rightarrow$ **+**.
 2. Exercice 4 : démarrer ZooKeeper puis Kafka (version 3.9.1, sous WSL) dans deux terminaux :
    ```bash
    cd ~/kafka_2.13-3.9.1
@@ -38,8 +38,8 @@ Le test de sérialisation est `TestRobotSimSerializationJSON` (dossier `test` de
 
 Avec M2E et Spring Tools 4 installés comme indiqué dans le PDF de l'exercice 3 :
 
-1. Importer `fr.tp.inf112.projects.robotsim` et `fr.tp.slr201.projects.robotsim.service.simulation` dans le même espace de travail (**File → Import → Maven → Existing Maven Projects**).
-2. Lancer dans le même ordre : `WebServer` et `SimulatorApplication` par **Run As → Java Application**, `SimulationApplication` par **Run As → Spring Boot App**, le test par **Run As → JUnit Test**.
+1. Importer `fr.tp.inf112.projects.robotsim` et `fr.tp.slr201.projects.robotsim.service.simulation` dans le même espace de travail (**File $\rightarrow$ Import $\rightarrow$ Maven $\rightarrow$ Existing Maven Projects**).
+2. Lancer dans le même ordre : `WebServer` et `SimulatorApplication` par **Run As $\rightarrow$ Java Application**, `SimulationApplication` par **Run As $\rightarrow$ Spring Boot App**, le test par **Run As $\rightarrow$ JUnit Test**.
 
 Pour Kafka, il faut une version 3.x, car ZooKeeper, utilisé dans le PDF de l'exercice 4, n'existe plus à partir de Kafka 4. Sous WSL, la ligne `listeners=PLAINTEXT://localhost:9092` du PDF ne suffit pas à joindre Kafka depuis Windows : il faut aussi `networkingMode=mirrored` dans `.wslconfig`.
 
@@ -66,10 +66,10 @@ Les deux PDF décrivent chaque étape avec les menus d'Eclipse. J'ai donc utilis
 | installer M2E | inutile : Maven est intégré à IntelliJ (**Add as Maven Project** sur le `pom.xml`) |
 | installer Spring Tools 4 | inutile : une application Spring Boot se lance comme une classe Java |
 | assistant *Spring Starter Project* | start.spring.io, puis passage à Spring Boot 3.5.6 dans le `pom.xml` |
-| **Run As → Spring Boot App** | `>` dans la marge à côté de la classe `…Application` |
-| *Java Build Path* → ajouter `robotsim` | dépendance Maven vers `robotsim` + les deux projets dans la même fenêtre |
+| **Run As $\rightarrow$ Spring Boot App** | `>` dans la marge à côté de la classe `…Application` |
+| *Java Build Path* $\rightarrow$ ajouter `robotsim` | dépendance Maven vers `robotsim` + les deux projets dans la même fenêtre |
 | **Add External JARs** (Jackson, `kafka-clients`) | dépendances `jackson-databind` et `kafka-clients` dans le `pom.xml` de `robotsim` |
-| lancement JUnit | `junit-jupiter` dans le `pom.xml`, dossier `test`, ▶ à côté de la méthode de test |
+| lancement JUnit | `junit-jupiter` dans le `pom.xml`, dossier `test`, `>` à côté de la méthode de test |
 
 Pour l'exercice 3, Claude propose le code dans la conversation pour traduire les grosses implémentations Eclipse en IntelliJ, et ce code est saisi puis testé à la main.
 
